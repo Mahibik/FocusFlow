@@ -1,0 +1,1327 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@source "../views";
+@source "../js";
+
+/* ==========================================================================
+   FocusFlow design system  (PRD 7: Minimalist Urban Editorial x Playful Graphic)
+   Palette is fixed by the PRD. No purple, no 3D, no gradients.
+   ========================================================================== */
+@theme {
+    --color-lime: #c6ff35;
+    --color-lime-deep: #b4ee1c;
+    --color-lime-wash: #eeffc2;
+    --color-asphalt: #171717;
+    --color-charcoal: #292929;
+    --color-paper: #f5f5f2;
+    --color-line: #d9d9d4;
+    --color-forest: #397a36;
+    --color-forest-wash: #dcebda;
+    --color-mute: #5c5c57;
+    --color-alert: #c0341d;
+
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+    --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+@layer base {
+    html {
+        color-scheme: light;
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: var(--color-paper);
+        color: var(--color-asphalt);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.025em;
+    }
+
+    ::selection {
+        background: var(--color-lime);
+        color: var(--color-asphalt);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-asphalt);
+        outline-offset: 3px;
+    }
+
+    .ff-on-dark :focus-visible,
+    .ff-nav :focus-visible {
+        outline-color: var(--color-lime);
+    }
+
+    button, [role="button"], summary, label[for], select {
+        touch-action: manipulation;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Page transition (PRD 7.7)
+   1. Browsers with cross-document View Transitions animate <main> natively.
+   2. Everything else gets a CSS fade + 8px slide-up on load (html.no-vt is set
+      by the inline script in the layout head).
+   -------------------------------------------------------------------------- */
+@keyframes ff-enter {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes ff-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes ff-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+@keyframes ff-vt-in {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes ff-vt-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+.ff-page {
+    view-transition-name: ff-page;
+}
+
+html.no-vt .ff-page {
+    animation: ff-enter 220ms var(--ease-out-expo) both;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-old(ff-page) {
+    animation: ff-vt-out 150ms ease-in both;
+}
+
+::view-transition-new(ff-page) {
+    animation: ff-vt-in 220ms var(--ease-out-expo) both;
+}
+
+@layer components {
+
+    /* ----------------------------------------------------------------------
+       Layout shell
+       ---------------------------------------------------------------------- */
+    .ff-container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 16px;
+    }
+
+    @media (min-width: 768px) {
+        .ff-container { padding-inline: 28px; }
+    }
+
+    .ff-shell {
+        min-height: 100dvh;
+        padding-top: 92px;
+        padding-bottom: 64px;
+    }
+
+    @media (max-width: 639px) {
+        /* the item bar floats at the bottom on phones */
+        .ff-shell { padding-top: 84px; padding-bottom: 112px; }
+    }
+
+    .ff-page-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .ff-title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+        line-height: 1.02;
+        letter-spacing: -0.035em;
+    }
+
+    .ff-subtitle {
+        color: var(--color-mute);
+        margin-top: 8px;
+        max-width: 52ch;
+    }
+
+    .ff-h2 {
+        font-family: var(--font-display);
+        font-weight: 650;
+        font-size: 1.25rem;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+
+    .ff-muted { color: var(--color-mute); }
+    .ff-on-dark .ff-muted, .ff-card--dark .ff-muted { color: #a9a9a2; }
+
+    .ff-num {
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* ----------------------------------------------------------------------
+       Floating top navigation (PRD 7.6, 7.9.1)
+       ---------------------------------------------------------------------- */
+    .ff-nav {
+        position: fixed;
+        top: 14px;
+        left: 0;
+        right: 0;
+        margin-inline: auto;
+        z-index: 50;
+        width: min(calc(100% - 24px), 760px);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px 8px 14px;
+        background: var(--color-asphalt);
+        color: #fff;
+        border-radius: 999px;
+        box-shadow: 0 14px 34px -16px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+    }
+
+    .ff-nav__brand {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+        border-radius: 12px;
+    }
+
+    .ff-nav__brand img { display: block; height: 32px; width: auto; }
+    .ff-logo-mark { display: none !important; }
+
+    .ff-nav__items {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+    }
+
+    .ff-nav__item {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        color: #d6d6d0;
+        transition: color 160ms ease, background-color 160ms ease, transform 120ms ease;
+    }
+
+    .ff-nav__item svg { width: 20px; height: 20px; }
+
+    .ff-nav__item:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+    .ff-nav__item:active { transform: scale(0.92); background: rgb(255 255 255 / 0.14); }
+
+    .ff-nav__item[aria-current="page"] {
+        color: var(--color-lime);
+        background: rgb(198 255 53 / 0.12);
+    }
+
+    /* tooltip (name of the menu, PRD 7.6) */
+    .ff-tip::after {
+        content: attr(data-tip);
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 50%;
+        translate: -50% 4px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--color-lime);
+        color: var(--color-asphalt);
+        font: 600 12px/1.2 var(--font-sans);
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 140ms ease, translate 140ms var(--ease-out-expo);
+    }
+
+    .ff-tip:hover::after,
+    .ff-tip:focus-visible::after {
+        opacity: 1;
+        translate: -50% 0;
+    }
+
+    .ff-nav__profile {
+        flex: none;
+        margin-left: 2px;
+    }
+
+    @media (hover: none) {
+        .ff-tip::after { display: none; }
+    }
+
+    @media (max-width: 899px) {
+        .ff-logo-full { display: none !important; }
+        .ff-logo-mark { display: block !important; }
+    }
+
+    /* phones: slim top pill + item bar floating at the bottom */
+    @media (max-width: 639px) {
+        .ff-nav { width: min(calc(100% - 24px), 220px); padding: 6px 8px 6px 10px; justify-content: space-between; }
+
+        .ff-nav__items {
+            position: fixed;
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            left: 0;
+            right: 0;
+            margin-inline: auto;
+            width: fit-content;
+            max-width: calc(100% - 20px);
+            flex: none;
+            padding: 6px;
+            gap: 0;
+            background: var(--color-asphalt);
+            border-radius: 999px;
+            box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+        }
+
+        .ff-nav__item { width: 44px; height: 44px; }
+        .ff-nav .ff-nav__items .ff-tip::after { top: auto; bottom: calc(100% + 12px); }
+    }
+
+    @media (max-width: 359px) {
+        .ff-nav__item { width: 40px; height: 40px; }
+    }
+
+    /* ----------------------------------------------------------------------
+       Cards
+       ---------------------------------------------------------------------- */
+    .ff-card {
+        position: relative;
+        background: #fff;
+        border: 1px solid var(--color-line);
+        border-radius: 28px;
+        padding: 22px 24px;
+    }
+
+    .ff-card--dark {
+        background: var(--color-asphalt);
+        border-color: var(--color-asphalt);
+        color: var(--color-paper);
+    }
+
+    .ff-card--lime {
+        background: var(--color-lime);
+        border-color: var(--color-lime);
+    }
+
+    .ff-card--flat { padding: 0; overflow: hidden; }
+
+    /* only cards that really are links get a hover affordance (PRD 7.9.2) */
+    .ff-card--link {
+        display: block;
+        transition: transform 180ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .ff-card--link:hover { transform: translateY(-2px); border-color: var(--color-asphalt); }
+    .ff-card--link:active { transform: translateY(0) scale(0.995); }
+
+    .ff-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .ff-tile {
+        border-radius: 18px;
+        background: var(--color-paper);
+        padding: 14px 16px;
+    }
+
+    .ff-card--dark .ff-tile { background: var(--color-charcoal); }
+
+    .ff-divide > * + * { border-top: 1px solid var(--color-line); }
+    .ff-card--dark .ff-divide > * + * { border-top-color: rgb(255 255 255 / 0.1); }
+
+    /* ----------------------------------------------------------------------
+       Buttons (PRD 7.9.3): hover / focus-visible / active / disabled
+       ---------------------------------------------------------------------- */
+    .ff-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font: 600 14px/1 var(--font-sans);
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 120ms ease, background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+
+    .ff-btn svg { width: 18px; height: 18px; flex: none; }
+    .ff-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(0.97); }
+
+    .ff-btn:disabled,
+    .ff-btn[aria-disabled="true"] {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .ff-btn--lime { background: var(--color-lime); color: var(--color-asphalt); }
+    .ff-btn--lime:hover:not(:disabled) { background: var(--color-lime-deep); }
+
+    .ff-btn--dark { background: var(--color-asphalt); color: var(--color-paper); }
+    .ff-btn--dark:hover:not(:disabled) { background: var(--color-charcoal); }
+
+    .ff-btn--ghost { background: transparent; border-color: var(--color-line); color: var(--color-asphalt); }
+    .ff-btn--ghost:hover:not(:disabled) { border-color: var(--color-asphalt); background: #fff; }
+
+    .ff-btn--ghost-dark { background: transparent; border-color: rgb(255 255 255 / 0.22); color: var(--color-paper); }
+    .ff-btn--ghost-dark:hover:not(:disabled) { border-color: var(--color-lime); color: var(--color-lime); }
+
+    .ff-btn--danger { background: transparent; border-color: var(--color-alert); color: var(--color-alert); }
+    .ff-btn--danger:hover:not(:disabled) { background: var(--color-alert); color: #fff; }
+    .ff-btn--danger-solid { background: var(--color-alert); color: #fff; }
+    .ff-btn--danger-solid:hover:not(:disabled) { background: #a32b17; }
+
+    .ff-btn--sm { height: 36px; padding: 0 14px; font-size: 13px; }
+    .ff-btn--lg { height: 56px; padding: 0 32px; font-size: 16px; }
+    .ff-btn--icon { width: 40px; height: 40px; padding: 0; }
+    .ff-btn--icon.ff-btn--sm { width: 36px; height: 36px; }
+
+    .ff-btn.is-busy { pointer-events: none; opacity: 0.6; }
+
+    /* ----------------------------------------------------------------------
+       Forms
+       ---------------------------------------------------------------------- */
+    .ff-field { display: block; }
+
+    .ff-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .ff-hint { margin-top: 6px; font-size: 12.5px; color: var(--color-mute); }
+
+    .ff-input {
+        display: block;
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        background: #fff;
+        color: var(--color-asphalt);
+        border: 1px solid var(--color-line);
+        border-radius: 14px;
+        font: 500 15px/1.2 var(--font-sans);
+        transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    textarea.ff-input { height: auto; min-height: 96px; padding: 12px 14px; line-height: 1.45; resize: vertical; }
+
+    select.ff-input {
+        appearance: none;
+        padding-right: 40px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23171717' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+    }
+
+    .ff-input::placeholder { color: #8d8d86; }
+    .ff-input:hover { border-color: #b9b9b2; }
+
+    .ff-input:focus {
+        outline: 2px solid transparent;
+        border-color: var(--color-asphalt);
+        box-shadow: 0 0 0 4px rgb(198 255 53 / 0.6);
+    }
+
+    .ff-input[aria-invalid="true"] { border-color: var(--color-alert); }
+    .ff-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgb(192 52 29 / 0.18); }
+
+    .ff-error { margin-top: 6px; font-size: 13px; font-weight: 500; color: var(--color-alert); }
+
+    .ff-input--dark {
+        background: var(--color-charcoal);
+        border-color: rgb(255 255 255 / 0.14);
+        color: var(--color-paper);
+    }
+
+    .ff-input--dark:hover { border-color: rgb(255 255 255 / 0.3); }
+    .ff-input--dark:focus { border-color: var(--color-lime); box-shadow: 0 0 0 4px rgb(198 255 53 / 0.25); }
+
+    select.ff-input--dark {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    .ff-input-icon { position: relative; }
+    .ff-input-icon > svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; color: var(--color-mute); pointer-events: none; }
+    .ff-input-icon > .ff-input { padding-left: 42px; }
+
+    /* custom task checkbox with a drawn check (PRD 7.9.4) */
+    .ff-check {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        margin: -9px;
+        cursor: pointer;
+    }
+
+    .ff-check input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .ff-check__box {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border: 2px solid var(--color-asphalt);
+        border-radius: 999px;
+        background: #fff;
+        pointer-events: none;
+        transition: background-color 180ms ease, transform 140ms ease, border-color 180ms ease;
+    }
+
+    .ff-check__box svg { width: 14px; height: 14px; fill: none; stroke: var(--color-asphalt); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+    .ff-check__box path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 240ms var(--ease-out-expo) 40ms; }
+
+    .ff-check:hover .ff-check__box { background: var(--color-lime-wash); }
+    .ff-check:active .ff-check__box { transform: scale(0.88); }
+    .ff-check input:checked + .ff-check__box { background: var(--color-lime); }
+    .ff-check input:checked + .ff-check__box path { stroke-dashoffset: 0; }
+    .ff-check input:focus-visible + .ff-check__box { outline: 2px solid var(--color-asphalt); outline-offset: 3px; }
+    .ff-check input:disabled { cursor: progress; }
+
+    /* switch (settings) */
+    .ff-switch { position: relative; display: inline-block; flex: none; width: 52px; height: 30px; }
+    .ff-switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+
+    .ff-switch__track {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: var(--color-line);
+        pointer-events: none;
+        transition: background-color 180ms ease;
+    }
+
+    .ff-switch__track::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+        transition: transform 200ms var(--ease-out-expo), background-color 180ms ease;
+    }
+
+    .ff-switch input:checked + .ff-switch__track { background: var(--color-asphalt); }
+    .ff-switch input:checked + .ff-switch__track::after { transform: translateX(22px); background: var(--color-lime); }
+    .ff-switch input:focus-visible + .ff-switch__track { outline: 2px solid var(--color-asphalt); outline-offset: 3px; }
+
+    /* segmented control (calendar view, analytics period) */
+    .ff-seg {
+        display: inline-flex;
+        padding: 4px;
+        gap: 2px;
+        background: #fff;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+    }
+
+    .ff-seg a, .ff-seg button {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-mute);
+        transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+    }
+
+    .ff-seg a:hover, .ff-seg button:hover:not(:disabled) { color: var(--color-asphalt); }
+    .ff-seg a:active, .ff-seg button:active:not(:disabled) { transform: scale(0.96); }
+    .ff-seg [aria-current="true"], .ff-seg [aria-pressed="true"] { background: var(--color-asphalt); color: var(--color-lime); }
+    .ff-seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ----------------------------------------------------------------------
+       Chips / labels (priority = filled, status = outlined: never confused)
+       ---------------------------------------------------------------------- */
+    .ff-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .ff-chip svg { width: 13px; height: 13px; }
+
+    .ff-chip--high { background: var(--color-asphalt); color: var(--color-paper); }
+    .ff-chip--medium { background: var(--color-lime); color: var(--color-asphalt); }
+    .ff-chip--low { background: #e8e8e3; color: #44443f; }
+
+    .ff-chip--pending { background: #fff; border-color: var(--color-line); color: #44443f; }
+    .ff-chip--in_progress { background: var(--color-forest-wash); color: #25601f; }
+    .ff-chip--completed { background: #efefea; color: #6b6b65; }
+    .ff-chip--overdue { background: #fbe4df; color: #9c2814; }
+    .ff-chip--plain { background: transparent; border-color: var(--color-line); color: var(--color-mute); }
+    .ff-chip--ok { background: var(--color-lime); color: var(--color-asphalt); }
+
+    .ff-card--dark .ff-chip--plain { border-color: rgb(255 255 255 / 0.2); color: #cfcfc8; }
+
+    /* status as a <select> that looks like a chip */
+    .ff-status-select {
+        appearance: none;
+        height: 28px;
+        padding: 0 26px 0 11px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font: 650 12px/1 var(--font-sans);
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23171717' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 9px center;
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+
+    .ff-status-select[data-status="pending"] { background-color: #fff; border-color: var(--color-line); color: #44443f; }
+    .ff-status-select[data-status="in_progress"] { background-color: var(--color-forest-wash); color: #25601f; }
+    .ff-status-select[data-status="completed"] { background-color: #efefea; color: #6b6b65; }
+    .ff-status-select:disabled { opacity: 0.5; cursor: progress; }
+
+    .ff-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18); }
+
+    /* ----------------------------------------------------------------------
+       Tasks
+       ---------------------------------------------------------------------- */
+    .ff-task {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: start;
+        gap: 14px;
+        padding: 18px 20px 18px 24px;
+        background: #fff;
+        border: 1px solid var(--color-line);
+        border-radius: 24px;
+        transition: opacity 240ms ease, transform 240ms var(--ease-out-expo), border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .ff-task:hover { border-color: #b9b9b2; }
+    .ff-task__title { font-weight: 650; font-size: 16px; line-height: 1.3; transition: color 160ms ease; word-break: break-word; }
+    .ff-task.is-done { background: #fafaf8; }
+    .ff-task.is-done .ff-task__title,
+    .ff-row.is-done .ff-task__title { color: #85857e; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--color-lime-deep); }
+    .ff-task.is-removing { opacity: 0; transform: translateY(-6px) scale(0.98); pointer-events: none; }
+    .ff-task.is-new { animation: ff-enter 240ms var(--ease-out-expo) both; }
+
+    .ff-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        transition: opacity 240ms ease, transform 240ms var(--ease-out-expo);
+    }
+
+    .ff-row.is-removing { opacity: 0; transform: translateX(-6px); }
+
+    /* ----------------------------------------------------------------------
+       Progress bar (PRD 7.9.6): value slides in, never replays without a change
+       ---------------------------------------------------------------------- */
+    .ff-bar {
+        position: relative;
+        height: 12px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgb(23 23 23 / 0.09);
+    }
+
+    .ff-card--dark .ff-bar, .ff-bar--on-dark { background: rgb(255 255 255 / 0.14); }
+    .ff-card--lime .ff-bar { background: rgb(23 23 23 / 0.16); }
+
+    .ff-bar > i {
+        --p: var(--to, 0);
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--color-lime);
+        transform: translateX(calc((var(--p) - 1) * 100%));
+        transition: transform 800ms var(--ease-out-expo);
+    }
+
+    .ff-card--lime .ff-bar > i, .ff-bar--ink > i { background: var(--color-asphalt); }
+    .ff-bar--forest > i { background: var(--color-forest); }
+    .ff-bar--lg { height: 16px; }
+    html.js .ff-bar:not(.is-in) > i { --p: 0; transition: none; }
+
+    /* ----------------------------------------------------------------------
+       Dashboard: Weekly Focus Tracker (one horizontal bar per day)
+       ---------------------------------------------------------------------- */
+    .ff-week { display: grid; gap: 10px; }
+
+    .ff-week__row {
+        display: grid;
+        grid-template-columns: 38px 1fr 64px;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    .ff-week__row .ff-bar { height: 22px; background: var(--color-paper); }
+    .ff-week__row.is-today .ff-bar { box-shadow: inset 0 0 0 1.5px var(--color-asphalt); }
+    .ff-week__row.is-today .ff-bar > i { background: var(--color-lime); }
+    .ff-week__row:not(.is-today) .ff-bar > i { background: var(--color-asphalt); }
+    .ff-week__row.is-future { opacity: 0.45; }
+    .ff-week__day { font-weight: 700; }
+    .ff-week__time { text-align: right; font-variant-numeric: tabular-nums; color: var(--color-mute); }
+
+    /* ----------------------------------------------------------------------
+       Calendar + focus heatmap (PRD 4.7)
+       ---------------------------------------------------------------------- */
+    .ff-heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+
+    .ff-heat__dow { padding: 0 4px 4px; font-size: 12px; font-weight: 700; color: var(--color-mute); text-align: left; }
+
+    .ff-heat__cell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 64px;
+        padding: 8px 8px 7px;
+        border: 1px solid var(--color-line);
+        border-radius: 14px;
+        background: #fff;
+        text-align: left;
+        transition: transform 140ms var(--ease-out-expo), border-color 140ms ease, background-color 160ms ease;
+    }
+
+    .ff-heat__cell:hover { border-color: var(--color-asphalt); transform: translateY(-1px); }
+    .ff-heat__cell:active { transform: scale(0.97); }
+
+    .ff-heat__cell[data-level="1"] { background: var(--color-lime-wash); border-color: #dff59a; }
+    .ff-heat__cell[data-level="2"] { background: #ddff80; border-color: #cdee62; }
+    .ff-heat__cell[data-level="3"] { background: var(--color-lime); border-color: #b2e526; }
+    .ff-heat__cell[data-level="4"] { background: var(--color-asphalt); border-color: var(--color-asphalt); color: var(--color-lime); }
+
+    .ff-heat__cell.is-outside { opacity: 0.45; }
+    .ff-heat__cell.is-selected { outline: 2px solid var(--color-asphalt); outline-offset: 2px; }
+    .ff-heat__cell[data-level="4"].is-selected { outline-color: var(--color-forest); }
+
+    .ff-heat__day { font: 700 14px/1 var(--font-display); }
+    .ff-heat__cell.is-today .ff-heat__day::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 999px; background: currentColor; vertical-align: 2px; }
+    .ff-heat__meta { font-size: 11px; font-weight: 600; line-height: 1.1; opacity: 0.8; }
+    .ff-heat__marks { display: flex; gap: 3px; }
+    .ff-heat__marks i { width: 5px; height: 5px; border-radius: 999px; background: currentColor; opacity: 0.7; }
+    .ff-heat__marks i.is-deadline { border-radius: 1px; }
+
+    @media (max-width: 639px) {
+        .ff-heat { gap: 4px; }
+        .ff-heat__cell { min-height: 52px; padding: 6px 5px; border-radius: 11px; }
+        .ff-heat__meta { display: none; }
+    }
+
+    .ff-legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-mute); }
+    .ff-legend i { width: 18px; height: 18px; border-radius: 6px; border: 1px solid var(--color-line); background: #fff; }
+    .ff-legend i[data-level="1"] { background: var(--color-lime-wash); }
+    .ff-legend i[data-level="2"] { background: #ddff80; }
+    .ff-legend i[data-level="3"] { background: var(--color-lime); }
+    .ff-legend i[data-level="4"] { background: var(--color-asphalt); border-color: var(--color-asphalt); }
+
+    .ff-weekcol { min-height: 160px; padding: 14px; border: 1px solid var(--color-line); border-radius: 20px; background: #fff; }
+    .ff-weekcol.is-selected { border-color: var(--color-asphalt); box-shadow: inset 0 0 0 1px var(--color-asphalt); }
+    .ff-weekcol[data-level="1"] { background: var(--color-lime-wash); }
+    .ff-weekcol[data-level="2"] { background: #ddff80; }
+    .ff-weekcol[data-level="3"] { background: var(--color-lime); }
+    .ff-weekcol[data-level="4"] { background: var(--color-asphalt); color: var(--color-paper); }
+
+    .ff-event {
+        display: block;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: var(--color-asphalt);
+        color: var(--color-paper);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .ff-weekcol[data-level="4"] .ff-event { background: var(--color-lime); color: var(--color-asphalt); }
+    .ff-event small { display: block; font-weight: 500; opacity: 0.75; }
+    .ff-event--deadline { background: transparent; color: inherit; border: 1.5px dashed currentColor; }
+    .ff-weekcol[data-level="4"] .ff-event--deadline { background: transparent; color: var(--color-paper); }
+
+    /* ----------------------------------------------------------------------
+       Pomodoro (PRD 7.8)
+       ---------------------------------------------------------------------- */
+    .ff-timer {
+        --accent: var(--color-lime);
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .ff-timer[data-mode="short_break"] { --accent: var(--color-paper); }
+    .ff-timer[data-mode="long_break"] { --accent: #6fbd6a; }
+
+    .ff-timer__modes { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--color-charcoal); }
+
+    .ff-timer__mode {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #b6b6af;
+        transition: background-color 200ms ease, color 200ms ease, opacity 160ms ease, transform 120ms ease;
+    }
+
+    .ff-timer__mode:hover:not(:disabled) { color: #fff; }
+    .ff-timer__mode:active:not(:disabled) { transform: scale(0.96); }
+    .ff-timer__mode[aria-pressed="true"] { background: var(--color-paper); color: var(--color-asphalt); }
+    .ff-timer__mode:disabled { cursor: not-allowed; }
+    .ff-timer__mode:disabled:not([aria-pressed="true"]) { opacity: 0.4; }
+
+    .ff-timer__dial {
+        position: relative;
+        width: min(100%, 380px);
+        aspect-ratio: 1;
+        margin-inline: auto;
+        display: grid;
+        place-items: center;
+    }
+
+    .ff-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ff-ring circle { fill: none; stroke-width: 6; }
+    .ff-ring__track { stroke: rgb(255 255 255 / 0.1); }
+
+    .ff-ring__value {
+        stroke: var(--accent);
+        stroke-linecap: round;
+        transition: stroke 300ms ease, stroke-dashoffset 300ms linear;
+    }
+
+    /* mode change / restart: let the ring glide back to full instead of ticking */
+    .ff-ring__value.is-reset { transition: stroke 300ms ease, stroke-dashoffset 600ms var(--ease-out-expo); }
+
+    .ff-timer__center { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; }
+
+    .ff-timer__label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font: 600 14px/1 var(--font-sans);
+        color: var(--accent);
+        transition: color 300ms ease;
+    }
+
+    .ff-timer__label::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+    .ff-timer[data-state="running"] .ff-timer__label::before { animation: ff-pulse 1.6s ease-in-out infinite; }
+
+    @keyframes ff-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.25; }
+    }
+
+    .ff-timer__label.is-swap, .ff-timer__digits.is-swap { animation: ff-swap 220ms var(--ease-out-expo) both; }
+
+    @keyframes ff-swap {
+        from { opacity: 0; transform: translate3d(0, 6px, 0); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    /* rolling digits: only the cell whose value changes moves */
+    .ff-timer__digits {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font: 700 clamp(3.6rem, 14vw, 6.4rem)/1 var(--font-display);
+        letter-spacing: -0.04em;
+        color: var(--color-paper);
+        font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .ff-timer__digits[data-wide="true"] { font-size: clamp(3rem, 11.5vw, 5.2rem); }
+
+    .ff-digit {
+        position: relative;
+        display: inline-block;
+        width: 0.62em;
+        height: 1em;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    .ff-digit > span {
+        position: absolute;
+        inset: 0;
+        display: block;
+        text-align: center;
+        transition: transform 320ms var(--ease-out-expo), opacity 320ms var(--ease-out-expo);
+        will-change: transform;
+    }
+
+    .ff-digit > span.is-enter { transform: translate3d(0, 70%, 0); opacity: 0; transition: none; }
+    .ff-digit > span.is-leave { transform: translate3d(0, -70%, 0); opacity: 0; }
+
+    .ff-colon { display: inline-block; width: 0.32em; text-align: center; transform: translateY(-0.04em); }
+
+    .ff-timer__sub { color: #a9a9a2; font-size: 14px; max-width: 28ch; min-height: 1.4em; }
+
+    .ff-timer__duration {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: var(--color-charcoal);
+    }
+
+    .ff-timer__duration button {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        color: var(--color-paper);
+        transition: background-color 160ms ease, transform 120ms ease, opacity 160ms ease;
+    }
+
+    .ff-timer__duration button:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); }
+    .ff-timer__duration button:active:not(:disabled) { transform: scale(0.9); }
+    .ff-timer__duration button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .ff-timer__duration svg { width: 16px; height: 16px; }
+
+    .ff-timer__duration input {
+        width: 44px;
+        height: 32px;
+        text-align: center;
+        background: transparent;
+        color: var(--color-paper);
+        font: 650 15px/1 var(--font-sans);
+        -moz-appearance: textfield;
+        appearance: textfield;
+        border-radius: 8px;
+    }
+
+    .ff-timer__duration input::-webkit-outer-spin-button,
+    .ff-timer__duration input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .ff-timer__duration input:disabled { opacity: 0.5; }
+    .ff-timer__duration span { padding-right: 10px; font-size: 13px; color: #a9a9a2; }
+
+    .ff-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+
+    .ff-controls .ff-btn--lg { min-width: 168px; }
+
+    .ff-primary-swap { display: inline-flex; align-items: center; gap: 8px; }
+    .ff-primary-swap.is-swap { animation: ff-swap 160ms var(--ease-out-expo) both; }
+
+    .ff-cycle { display: inline-flex; gap: 6px; }
+    .ff-cycle i { width: 10px; height: 10px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / 0.35); transition: background-color 240ms ease, border-color 240ms ease; }
+    .ff-cycle i.is-done { background: var(--color-lime); border-color: var(--color-lime); }
+
+    /* completion feedback: a calm overlay, a few 2D stars for focus only */
+    .ff-complete {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        border-radius: inherit;
+        background: rgb(23 23 23 / 0.985);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        text-align: center;
+        animation: ff-fade 220ms ease-out both;
+    }
+
+    .ff-complete.is-leaving { animation: ff-fade-out 160ms ease-in both; }
+
+    .ff-complete__badge {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 88px;
+        height: 88px;
+        margin: 0 auto 16px;
+        border-radius: 999px;
+        background: var(--color-lime);
+        color: var(--color-asphalt);
+        animation: ff-pop 420ms var(--ease-out-expo) both;
+    }
+
+    .ff-complete[data-kind="break"] .ff-complete__badge { background: transparent; border: 2px solid var(--color-paper); color: var(--color-paper); animation: ff-pop 420ms var(--ease-out-expo) both; }
+
+    .ff-complete__badge svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .ff-complete__badge path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: ff-draw 420ms 160ms var(--ease-out-expo) forwards; }
+
+    @keyframes ff-pop {
+        from { opacity: 0; transform: scale(0.6); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    @keyframes ff-draw { to { stroke-dashoffset: 0; } }
+
+    .ff-spark {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        margin: -7px 0 0 -7px;
+        color: var(--color-lime);
+        opacity: 0;
+        animation: ff-spark 900ms var(--ease-out-expo) both;
+        animation-delay: var(--d, 0ms);
+    }
+
+    .ff-spark svg { width: 100%; height: 100%; fill: currentColor; }
+
+    @keyframes ff-spark {
+        0%   { opacity: 0; transform: translate(0, 0) scale(0.3); }
+        25%  { opacity: 1; }
+        100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1); }
+    }
+
+    /* focus mode: chrome and side panels fall away, the timer stays */
+    html.ff-focus-mode .ff-nav,
+    html.ff-focus-mode .ff-nav__items,
+    html.ff-focus-mode [data-hide-in-focus] { display: none !important; }
+    html.ff-focus-mode .ff-shell { padding-top: 32px; }
+    html.ff-focus-mode body { background: var(--color-asphalt); }
+    html.ff-focus-mode .ff-timer { border-radius: 36px; }
+    html.ff-focus-mode .ff-timer-layout { display: block; max-width: 640px; margin-inline: auto; }
+
+    /* spotify embed box */
+    .ff-embed { overflow: hidden; border-radius: 16px; background: var(--color-charcoal); }
+    .ff-embed iframe { display: block; width: 100%; border: 0; }
+
+    /* ----------------------------------------------------------------------
+       Dialog (PRD 7.9.5)
+       ---------------------------------------------------------------------- */
+    dialog.ff-dialog {
+        /* Tailwind's reset zeroes the browser's margin:auto, which is what
+           centres a modal <dialog>. Put it back. */
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        height: fit-content;
+        width: min(560px, calc(100vw - 24px));
+        max-width: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--color-asphalt);
+        overflow: visible;
+    }
+
+    dialog.ff-dialog::backdrop { background: rgb(23 23 23 / 0.55); }
+
+    dialog.ff-dialog[open] { animation: ff-dialog-in 200ms var(--ease-out-expo) both; }
+    dialog.ff-dialog[open]::backdrop { animation: ff-fade 200ms ease-out both; }
+    dialog.ff-dialog.is-closing { animation: ff-dialog-out 140ms ease-in both; }
+    dialog.ff-dialog.is-closing::backdrop { animation: ff-fade-out 140ms ease-in both; }
+
+    @keyframes ff-dialog-in {
+        from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.97); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    @keyframes ff-dialog-out {
+        from { opacity: 1; transform: none; }
+        to   { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.98); }
+    }
+
+    .ff-dialog__panel {
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        padding: 26px;
+        background: #fff;
+        border-radius: 28px;
+    }
+
+    .ff-dialog__panel--sm { padding: 24px; }
+
+    @media (max-width: 639px) {
+        .ff-dialog__panel { padding: 20px; border-radius: 24px; }
+    }
+
+    /* ----------------------------------------------------------------------
+       Toasts
+       ---------------------------------------------------------------------- */
+    .ff-toasts {
+        position: fixed;
+        top: 78px;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding-inline: 12px;
+        pointer-events: none;
+    }
+
+    .ff-toast {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 420px;
+        padding: 11px 18px 11px 14px;
+        border-radius: 999px;
+        background: var(--color-asphalt);
+        color: var(--color-paper);
+        font-size: 14px;
+        font-weight: 550;
+        box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.55);
+        animation: ff-toast-in 220ms var(--ease-out-expo) both;
+    }
+
+    .ff-toast svg { width: 18px; height: 18px; flex: none; color: var(--color-lime); }
+    .ff-toast[data-type="error"] { background: var(--color-alert); }
+    .ff-toast[data-type="error"] svg { color: #fff; }
+    .ff-toast.is-leaving { animation: ff-fade-out 160ms ease-in both; }
+
+    @keyframes ff-toast-in {
+        from { opacity: 0; transform: translate3d(0, -8px, 0); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    /* ----------------------------------------------------------------------
+       Pagination, empty states, misc
+       ---------------------------------------------------------------------- */
+    .ff-pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+    .ff-pager a, .ff-pager span {
+        display: inline-grid;
+        place-items: center;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+        background: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+    }
+
+    .ff-pager a:hover { border-color: var(--color-asphalt); }
+    .ff-pager a:active { transform: scale(0.95); }
+    .ff-pager [aria-current="page"] { background: var(--color-asphalt); border-color: var(--color-asphalt); color: var(--color-lime); }
+    .ff-pager [aria-disabled="true"] { opacity: 0.4; }
+
+    .ff-empty {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 44px 20px;
+        text-align: center;
+        border: 1.5px dashed var(--color-line);
+        border-radius: 28px;
+    }
+
+    .ff-empty__title { font: 650 18px/1.2 var(--font-display); }
+
+    .ff-doodle { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .ff-doodle--fill { fill: currentColor; stroke: none; }
+
+    .ff-avatar {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        background: var(--color-lime);
+        font: 700 22px/1 var(--font-display);
+    }
+
+    .sr-only-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* ----------------------------------------------------------------------
+       Auth
+       ---------------------------------------------------------------------- */
+    .ff-auth {
+        position: relative;
+        min-height: 100dvh;
+        overflow: hidden;
+        display: grid;
+        background: var(--color-asphalt);
+        color: var(--color-asphalt);
+    }
+
+    /* decorative stage behind the card */
+    .ff-auth__bg {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(640px circle at 88% -4%, rgb(198 255 53 / 0.17), transparent 62%),
+            radial-gradient(560px circle at -2% 104%, rgb(57 122 54 / 0.38), transparent 66%);
+    }
+
+    .ff-auth__bg::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgb(245 245 242 / 0.16) 1px, transparent 1.6px);
+        background-size: 30px 30px;
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 88%);
+        mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 88%);
+    }
+
+    .ff-auth__ring {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: var(--s);
+        height: var(--s);
+        translate: -50% -50%;
+        border-radius: 50%;
+        border: 1px solid rgb(245 245 242 / 0.08);
+    }
+
+    /* a timer ring that slowly turns, echoing the Pomodoro dial */
+    .ff-auth__timer {
+        position: absolute;
+        right: -90px;
+        bottom: -90px;
+        width: 380px;
+        height: 380px;
+        animation: ff-auth-turn 90s linear infinite;
+    }
+
+    .ff-auth__timer circle { fill: none; stroke-linecap: round; }
+    .ff-auth__timer-track { stroke: rgb(245 245 242 / 0.09); stroke-width: 1.4; }
+    .ff-auth__timer-value { stroke: var(--color-lime); stroke-width: 1.4; stroke-dasharray: 100; stroke-dashoffset: 34; opacity: 0.55; }
+
+    .ff-auth__deco {
+        position: absolute;
+        opacity: 0.9;
+        animation: ff-auth-drift var(--d, 8s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes ff-auth-drift {
+        0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
+        50%      { transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) + 5deg)); }
+    }
+
+    @keyframes ff-auth-turn { to { transform: rotate(360deg); } }
+
+    /* centred sign-in stack */
+    .ff-auth__main {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        padding: 32px 16px;
+    }
+
+    .ff-auth__stack {
+        width: min(440px, 100%);
+        display: grid;
+        justify-items: center;
+        gap: 28px;
+    }
+
+    .ff-auth__card {
+        width: 100%;
+        padding: 36px;
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.06);
+    }
+
+    @media (max-width: 479px) {
+        .ff-auth__card { padding: 26px 22px; border-radius: 24px; }
+    }
+
+    .ff-auth__tagline { color: rgb(245 245 242 / 0.62); font-size: 14px; text-align: center; }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion (PRD 7.11.4): no movement, only a very short opacity change.
+   Unlayered on purpose so it wins over every component rule above.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+
+    html.no-vt .ff-page { animation: ff-fade 120ms linear both !important; }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}

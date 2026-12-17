@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/brand/logo-primary-lime.svg" alt="FocusFlow" width="320">
+<img src="public/brand/logo-readme.svg" alt="FocusFlow" width="320">
 
 ### Rencanakan harinya. Jaga fokusnya. Lihat hasilnya.
 

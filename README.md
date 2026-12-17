@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-primary-lime.svg">
-  <img src="public/brand/logo-primary.svg" alt="FocusFlow" width="320">
-</picture>
+<img src="public/brand/logo-primary-lime.svg" alt="FocusFlow" width="320">
 
 ### Rencanakan harinya. Jaga fokusnya. Lihat hasilnya.
 
